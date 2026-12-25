@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#052634">
+<title>Yule TV · Christmas Quiz</title>
+<link rel="icon" href="/logo.svg">
+<link rel="preload" as="font" type="font/woff2" href="/fraunces.woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+<script src="/tv.js" defer></script>
+<script src="/app.js" defer></script>
+<script src="/library.js" defer></script>
+</head>
+<body>
+<div id="village"></div><div id="aurora" class="scene"></div><div id="fireside" class="scene"></div>
+<div id="snow" aria-hidden="true"></div>
+<header>
+  <div class="brand"><img src="/logo.svg" alt="">Yule TV</div>
+  <nav aria-label="Display">
+    <button id="topic" class="glass" aria-label="Request a topic" title="Request a topic"><i data-icon="sparkles"></i><span>Topics</span></button>
+    <button id="cast" class="glass" aria-label="Cast to TV" title="Cast to TV"><i data-icon="cast"></i><span>Cast</span></button>
+    <button id="music" class="glass" aria-label="Music and effects" title="Music and effects"><i data-icon="music"></i><span>Music</span></button>
+    <button id="sound" aria-label="Turn on effects" title="Turn on effects"><i data-icon="volume-x"></i></button>
+    <button id="settings" aria-label="Channel settings" title="Channel settings"><i data-icon="settings"></i></button>
+    <button id="full" aria-label="Full screen" title="Full screen (F)"><i data-icon="maximize"></i></button>
+  </nav>
+</header>
+<main>
+  <div id="category"><span class="ornament"></span><span id="kind">Riddle</span><span class="ornament"></span></div>
+  <section id="stage" aria-live="polite">
+    <figure hidden><img id="photo" alt="Close-up for the picture round"></figure>
+    <div id="copy"><h1 id="prompt"></h1><div id="links" hidden></div><ol id="choices" aria-label="Answer choices" hidden></ol><p id="note" hidden></p><a id="source" target="_blank" rel="noopener noreferrer" hidden></a></div>
+  </section>
+  <div id="clock" role="timer" aria-label="Seconds remaining">
+    <svg viewBox="0 0 90 90"><circle cx="45" cy="45" r="41"/><circle id="ring" cx="45" cy="45" r="41" pathLength="1"/></svg>
+    <span id="count">30</span>
+  </div>
+</main>
+<footer>
+  <div class="dock glass" role="group" aria-label="Playback">
+    <button id="back" title="Previous question (←)" aria-label="Previous question"><i data-icon="skip-back"></i></button>
+    <button id="play" class="red"><i data-icon="play"></i>Start channel</button>
+    <button id="next" title="Next question (→)" aria-label="Next question"><i data-icon="skip-forward"></i></button>
+    <b></b>
+    <button id="reveal" title="Reveal answer (A)"><i data-icon="eye"></i><span>Reveal answer</span></button>
+    <b class="power" hidden></b>
+    <button class="power" id="off" title="Turn channel off" aria-label="Turn channel off" hidden><i data-icon="power"></i><span>Off</span></button>
+  </div>
+</footer>
+<div id="banner" role="status" hidden></div>
+<aside id="offer" class="glass" hidden><span>Enjoying this topic?</span><button id="more">Generate five more</button><button id="decline" aria-label="Dismiss"><i data-icon="x"></i></button></aside>
+<dialog id="topics" aria-labelledby="topicTitle">
+  <div class="heading"><h2 id="topicTitle">Guest round</h2><button class="close" aria-label="Close"><i data-icon="x"></i></button></div>
+  <p>Take a five-question detour, then return to Christmas. Each request sends your topic to OpenAI for web research and uses your API credits.</p>
+  <form id="topicForm">
+    <label for="subject">What should we ask about?</label>
+    <input id="subject" type="text" maxlength="64" required placeholder="e.g. 1990s sitcoms" autocomplete="off">
+    <div id="ideas"><button type="button">Motown</button><button type="button">Ancient Egypt</button><button type="button">The Olympics</button></div>
+    <p id="topicInfo" role="status"></p>
+    <button class="red">Generate five questions</button>
+  </form>
+  <button id="return" hidden>Back to Christmas</button>
+</dialog>
+<dialog id="options" aria-labelledby="settingsTitle">
+  <form id="prefs">
+    <div class="heading"><h2 id="settingsTitle">Channel settings</h2><button type="button" class="close" aria-label="Close"><i data-icon="x"></i></button></div>
+    <div class="pair">
+      <label>Question time<select name="seconds"></select></label>
+      <label>Answer time<select name="answer"></select></label>
+    </div>
+    <fieldset><legend>Rounds</legend><div id="rounds"></div></fieldset>
+    <fieldset><legend>Scenery</legend>
+      <div id="scenes">
+        <label><input name="scene" value="auto" type="radio"><span>Tour</span></label>
+        <label><input name="scene" value="village" type="radio"><span>Village</span></label>
+        <label><input name="scene" value="aurora" type="radio"><span>Aurora</span></label>
+        <label><input name="scene" value="fireside" type="radio"><span>Fireside</span></label>
+      </div>
+    </fieldset>
+    <label class="between">Sleep timer<select name="sleep"></select></label>
+    <p>Tour changes the scenery every four questions. Settings apply to all home screens.</p>
+    <button class="red" type="submit">Save settings</button>
+  </form>
+</dialog>
+<dialog id="jukebox" aria-labelledby="musicTitle">
+  <div class="heading"><h2 id="musicTitle">Music &amp; effects</h2><button class="close" aria-label="Close"><i data-icon="x"></i></button></div>
+  <div class="record">
+    <button id="jazz" aria-label="Play Fireside Jazz"><i data-icon="play"></i></button>
+    <div><strong id="trackName">Fireside Jazz</strong><small id="trackState">Original instrumental · loops</small></div>
+    <input type="range" min="0" max="100" value="32" id="mix" aria-label="Music volume">
+  </div>
+  <label class="between">Quiz sound effects<input id="effects" type="checkbox" role="switch"></label>
+  <label class="between" id="fxLevel" hidden>Effects volume<input id="fx" type="range" min="0" max="100" value="55"></label>
+  <p class="device">Audio plays on this device. Pause or turn off the quiz to stop it.</p>
+  <section id="library">
+    <div class="between"><strong>Home playlists</strong><button id="refreshMusic">Refresh</button></div>
+    <div id="folders"></div>
+    <p id="folderTip">Copy MP3s into the matching folders in Yule TV Music on the server desktop.</p>
+    <div id="songControls" hidden>
+      <button id="previousSong" aria-label="Previous track">‹</button>
+      <select id="song" aria-label="Choose a track"></select>
+      <button id="nextSong" aria-label="Next track">›</button>
+    </div>
+    <button id="backJazz" hidden>Switch to Fireside Jazz</button>
+  </section>
+  <section id="tvQueue" hidden>
+    <div class="between"><strong>TV playlist</strong><label class="pick">Add MP3s<input type="file" id="mp3s" multiple accept="audio/mpeg,.mp3"></label></div>
+    <p id="uploadInfo" role="status">Files stay in memory on your home server until casting ends. Up to 30 MP3s, 24 MB and 20 minutes each, 100 MB total.</p>
+    <div id="tracks"></div>
+    <button id="clearTracks" hidden>Clear playlist</button>
+  </section>
+  <h3>YouTube Music</h3>
+  <p id="otherSpeaker" hidden>Choose a separate speaker for YouTube Music. Casting it to the quiz TV replaces Yule TV.</p>
+  <p>Choose a playlist, press play there and come back to the quiz. Sign in with Google on YouTube Music if prompted.</p>
+  <div id="playlists">
+    <a href="https://music.youtube.com/playlist?list=RDCLAK5uy_kfMW2Y2UK1kekL7he1rey3_T2hd58pj7s" target="_blank" rel="noopener noreferrer"><i data-icon="music"></i>Christmas Coffeehouse<span>↗</span></a>
+    <a href="https://music.youtube.com/playlist?list=RDCLAK5uy_kOeihDkxwRjMxrIyvzrY3K-iUiWeaxZhY" target="_blank" rel="noopener noreferrer"><i data-icon="music"></i>Christmas Hits<span>↗</span></a>
+    <a href="https://music.youtube.com/playlist?list=RDCLAK5uy_l39bpxtMK-nGlOep-fF0yW_rFTdG0P5Ig" target="_blank" rel="noopener noreferrer"><i data-icon="music"></i>Classic Christmas<span>↗</span></a>
+  </div>
+  <details><summary>Add your playlist</summary>
+    <form id="playlistForm">
+      <input id="playlistURL" type="url" placeholder="Paste a YouTube Music playlist link" aria-label="YouTube Music playlist link" required>
+      <button>Save on this device</button>
+    </form>
+  </details>
+</dialog>
+<dialog id="casting" aria-labelledby="castTitle">
+  <div class="heading"><h2 id="castTitle">Cast to TV</h2><button class="close" aria-label="Close"><i data-icon="x"></i></button></div>
+  <p id="castMessage" role="status">Looking for TVs…</p>
+  <p id="castSound">Music and effects follow the quiz to the TV. Smooth audio buffers a few extra seconds. Choose Short delay for faster controls.</p>
+  <div id="screens"></div>
+  <button id="rescan">Refresh list</button>
+  <label id="method" class="between">Display mode
+    <select id="castMode">
+      <option value="auto">Auto · Direct first</option>
+      <option value="video">1080p · Smooth audio</option>
+      <option value="quick">1080p · Short delay</option>
+    </select>
+  </label>
+  <button id="disconnect" class="red" hidden>Stop casting</button>
+  <div class="remote"><img src="/remote.svg" alt="QR code for the local channel"><div><strong>Use a phone as the remote</strong><p>Scan on your home Wi-Fi. Every screen shares the same quiz.</p><a href="HOME_CHANNEL">HOME_CHANNEL</a></div></div>
+</dialog>
+</body>
+</html>
