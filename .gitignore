@@ -1,0 +1,20 @@
+node_modules/
+guest-site/
+guest-release.tar
+.env*
+API key.txt
+*.mp3
+!public/arrival.mp3
+!public/reveal.mp3
+!public/tick.mp3
+!public/cheer.mp3
+!public/hearth.mp3
+*.wav
+*.key
+*.pem
+*.zip
+private/
+*.log
+.DS_Store
+Thumbs.db
+
